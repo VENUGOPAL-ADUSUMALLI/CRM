@@ -1,0 +1,13 @@
+{
+  "events": {
+    "restart": "clear",
+    "crash": "clear"
+  },
+  "ignoreRoot": [".git"],
+  "watch": ["**/*"],
+  "ext": "js,json",
+  "ignore": ["node_modules/*", "uploads/*"],
+  "env": {
+    "NODE_ENV": "development"
+  }
+}
