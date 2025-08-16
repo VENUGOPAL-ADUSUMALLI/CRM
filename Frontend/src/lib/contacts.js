@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = 'http://localhost:3000/api';
 
 const getAuthHeaders = () => ({
     headers: {
@@ -51,7 +51,7 @@ export const importContacts = async (file) => {
     formData.append('file', file);
 
     const response = await axios.post(
-        `${API_URL}/contacts/bulk-import`,
+        `${API_URL}/contacts/import`,
         formData,
         {
             ...getAuthHeaders(),

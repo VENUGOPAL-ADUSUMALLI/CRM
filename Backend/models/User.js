@@ -1,6 +1,6 @@
-import mongoose from 'mongoose'
+const mongoose = require('mongoose');
 
-const userSchemaRules = {
+const userSchema = new mongoose.Schema({
     name: {
         type: String,
         required: [true, 'Name is required'],
@@ -19,28 +19,12 @@ const userSchemaRules = {
         type: String,
         required: [true, 'Password is required'],
         minlength: [8, 'Password must be at least 8 characters long']
-    },
-    createdAt: {
-        type: Date,
-        default: Date.now
-    },
-    updatedAt: {
-        type: Date,
-        default: Date.now
     }
-}
-
-const userSchema = new mongoose.Schema(userSchemaRules);
-
-// Pre-save middleware to update the updatedAt field
-userSchema.pre('save', function(next) {
-    this.updatedAt = new Date();
-    next();
+}, {
+    timestamps: true
 });
 
 // Create indexes
 userSchema.index({ email: 1 });
 
-const UserModel = mongoose.model('users', userSchema);
-
-export default UserModel
+module.exports = mongoose.model('User', userSchema);

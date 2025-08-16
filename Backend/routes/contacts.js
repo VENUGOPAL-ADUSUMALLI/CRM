@@ -1,8 +1,8 @@
-import express from 'express';
-import multer from 'multer';
-import { body } from 'express-validator';
-import * as contactController from '../controllers/contactController.js';
-import { authenticateToken } from '../middleware/auth.js';
+const express = require('express');
+const multer = require('multer');
+const { body } = require('express-validator');
+const contactController = require('../controllers/contactController');
+const { auth } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -32,13 +32,13 @@ const validateContact = [
 ];
 
 // Routes
-router.post('/', authenticateToken, validateContact, contactController.createContact);
-router.get('/', authenticateToken, contactController.getContacts);
-router.get('/stats', authenticateToken, contactController.getContactStats);
-router.get('/:id', authenticateToken, contactController.getContact);
-router.put('/:id', authenticateToken, validateContact, contactController.updateContact);
-router.delete('/:id', authenticateToken, contactController.deleteContact);
-router.post('/bulk-delete', authenticateToken, contactController.bulkDelete);
-router.post('/import', authenticateToken, upload.single('file'), contactController.importContacts);
+router.post('/', auth, validateContact, contactController.createContact);
+router.get('/', auth, contactController.getContacts);
+router.get('/stats', auth, contactController.getContactStats);
+router.get('/:id', auth, contactController.getContact);
+router.put('/:id', auth, validateContact, contactController.updateContact);
+router.delete('/:id', auth, contactController.deleteContact);
+router.post('/bulk-delete', auth, contactController.bulkDelete);
+router.post('/import', auth, upload.single('file'), contactController.importContacts);
 
-export default router;
+module.exports = router;

@@ -1,19 +1,16 @@
-import mongoose from 'mongoose';
+const mongoose = require('mongoose');
 
 const contactSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: [true, 'Name is required'],
-    trim: true,
-    index: true
+    required: true,
+    trim: true
   },
   email: {
     type: String,
-    required: [true, 'Email is required'],
-    unique: true,
+    required: true,
     trim: true,
-    lowercase: true,
-    index: true
+    lowercase: true
   },
   phone: {
     type: String,
@@ -21,75 +18,83 @@ const contactSchema = new mongoose.Schema({
   },
   company: {
     type: String,
-    trim: true,
-    index: true
+    trim: true
   },
-  tags: [{
+  position: {
     type: String,
     trim: true
+  },
+  tags: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Tag'
   }],
   notes: {
     type: String,
     trim: true
   },
-  avatar: {
-    type: String, // URL to avatar image
-  },
-  lastInteraction: {
-    type: Date,
-    default: Date.now
-  },
-  activities: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Activity'
-  }],
   owner: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true,
-    index: true
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now
-  },
-  updatedAt: {
-    type: Date,
-    default: Date.now
+    required: true
   }
 }, {
   timestamps: true
 });
 
-// Add text index for search functionality
-contactSchema.index({ 
-  name: 'text', 
-  email: 'text', 
-  company: 'text',
-  notes: 'text' 
-});
+// Compound unique index for email and owner
+contactSchema.index({ email: 1, owner: 1 }, { unique: true });
 
-// Pre-save middleware to update lastInteraction
-contactSchema.pre('save', function(next) {
-  this.lastInteraction = new Date();
-  next();
-});
-
-// Activity logging middleware
+// Post-save middleware to log activities
 contactSchema.post('save', async function(doc) {
   try {
     const Activity = mongoose.model('Activity');
     await Activity.create({
-      contactId: doc._id,
-      owner: doc.owner,
-      action: this.isNew ? 'created' : 'updated',
-      details: `Contact ${this.isNew ? 'created' : 'updated'}: ${doc.name}`
+      user: doc.owner,
+      action: doc.isNew ? 'contact_created' : 'contact_updated',
+      entityType: 'contact',
+      entityId: doc._id,
+      entityName: doc.name,
+      metadata: {
+        email: doc.email,
+        company: doc.company,
+        tagsCount: doc.tags ? doc.tags.length : 0
+      }
     });
   } catch (error) {
     console.error('Error logging activity:', error);
   }
 });
 
-const Contact = mongoose.model('Contact', contactSchema);
+// Post-deleteOne middleware to log single deletion
+contactSchema.post('deleteOne', async function(doc) {
+  try {
+    if (doc) {
+      const Activity = mongoose.model('Activity');
+      await Activity.create({
+        user: doc.owner,
+        action: 'contact_deleted',
+        entityType: 'contact',
+        entityId: doc._id,
+        entityName: doc.name,
+        metadata: {
+          email: doc.email,
+          company: doc.company
+        }
+      });
+    }
+  } catch (error) {
+    console.error('Error logging delete activity:', error);
+  }
+});
 
-export default Contact;
+// Post-deleteMany middleware to log bulk deletions
+contactSchema.post('deleteMany', async function(result) {
+  try {
+    // Note: This middleware doesn't have access to the deleted documents
+    // We'll handle bulk delete logging in the controller
+  } catch (error) {
+    console.error('Error logging bulk delete activity:', error);
+  }
+});
+
+module.exports = mongoose.model('Contact', contactSchema);

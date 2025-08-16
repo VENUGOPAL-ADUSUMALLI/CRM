@@ -1,25 +1,12 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
 export const useToast = () => {
-  const [toasts, setToasts] = useState([]);
-
   const toast = useCallback(({ title, description, type = 'default', duration = 5000 }) => {
-    const id = Math.random().toString(36).substring(7);
-    
-    setToasts((prevToasts) => [
-      ...prevToasts,
-      {
-        id,
-        title,
-        description,
-        type,
-      },
-    ]);
-
-    setTimeout(() => {
-      setToasts((prevToasts) => prevToasts.filter((toast) => toast.id !== id));
-    }, duration);
+    // Dispatch a custom event that the Toaster component will listen to
+    window.dispatchEvent(new CustomEvent('show-toast', {
+      detail: { title, description, type, duration }
+    }));
   }, []);
 
-  return { toast, toasts };
+  return { toast };
 };

@@ -1,6 +1,6 @@
-import jwt from 'jsonwebtoken';
+const jwt = require('jsonwebtoken');
 
-export const authenticateToken = (req, res, next) => {
+const auth = (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
 
@@ -16,3 +16,5 @@ export const authenticateToken = (req, res, next) => {
         res.status(401).json({ message: 'Invalid token.' });
     }
 };
+
+module.exports = { auth };
